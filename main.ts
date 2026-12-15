@@ -176,6 +176,19 @@ controller.left.onEvent(ControllerButtonEvent.Pressed, function () {
     true
     )
 })
+function スポーン用タイルがあるか () {
+    プレイヤーの位置 = プレイヤー.tilemapLocation()
+    プレイヤーの列 = プレイヤーの位置.column
+    行 = 0
+    for (let index = 0; index < 7; index++) {
+        タイル座標 = tiles.getTileLocation(プレイヤーの列 + 4, 行)
+        if (tiles.tileAtLocationEquals(タイル座標, sprites.jewels.jewel3)) {
+            return タイル座標
+        }
+        行 += 1
+    }
+    return tiles.getTileLocation(-1, -1)
+}
 function 敵スプライトのスポーン (タイル座標: tiles.Location) {
     tiles.setTileAt(タイル座標, assets.tile`transparency16`)
     敵 = sprites.create(img`
@@ -228,24 +241,19 @@ controller.left.onEvent(ControllerButtonEvent.Repeated, function () {
     プレイヤー.x += -1
 })
 let 探索用タイル座標: tiles.Location = null
+let スポーン用タイル一覧: tiles.Location[] = []
+let 敵: Sprite = null
+let タイル座標: tiles.Location = null
 let 行 = 0
 let プレイヤーの列 = 0
 let プレイヤーの位置: tiles.Location = null
-let スポーン用タイル一覧: tiles.Location[] = []
-let 敵: Sprite = null
 let プレイヤー: Sprite = null
 タイルマップ初期化()
 プレイヤー初期化()
 スポーン用タイルの設置()
 game.onUpdate(function () {
-    プレイヤーの位置 = プレイヤー.tilemapLocation()
-    プレイヤーの列 = プレイヤーの位置.column
-    行 = 0
-    for (let index = 0; index < 7; index++) {
-        探索用タイル座標 = tiles.getTileLocation(プレイヤーの列 + 4, 行)
-        if (tiles.tileAtLocationEquals(探索用タイル座標, sprites.jewels.jewel3)) {
-            敵スプライトのスポーン(探索用タイル座標)
-        }
-        行 += 1
+    探索用タイル座標 = スポーン用タイルがあるか()
+    if (探索用タイル座標.row >= 0) {
+        敵スプライトのスポーン(探索用タイル座標)
     }
 })
